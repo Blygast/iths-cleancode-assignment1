@@ -20,7 +20,8 @@ public class CustomerService : ICustomerService
     public IReadOnlyList<Customer> Search(string query)
     {
         return _customers.GetAll()
-            .Where(c => c.Name.Contains(query) || c.Company.ToLower().Contains(query.ToLower()))
+            .Where(c => c.Name.Contains(query, StringComparison.CurrentCultureIgnoreCase)
+                     || c.Company.Contains(query, StringComparison.CurrentCultureIgnoreCase))
             .ToList();
     }
 
