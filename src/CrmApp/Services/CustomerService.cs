@@ -66,7 +66,11 @@ public class CustomerService : ICustomerService
         if (_customers.EmailExists(customer.Email, customer.Id))
             throw new ValidationException("Epost finns redan");
 
-        _customers.Update(customer);
+        old.Name = customer.Name;
+        old.Email = customer.Email;
+        old.Company = customer.Company;
+        old.DealValue = customer.DealValue;
+        _customers.Update(old);
     }
 
     public void Delete(int id)
@@ -75,7 +79,14 @@ public class CustomerService : ICustomerService
         _notes.DeleteForCustomer(id);
     }
 
-    public void Archive(int id) => GetById(id)?.Archive();
+    public void Archive(int id)
+    {
+        var customer = GetById(id);
+        if (customer == null) return;
+
+        customer.Archive();
+        _customers.Update(customer);
+    }
 
     public double GetTotalValue() => _customers.GetAll().Sum(c => c.DealValue);
 }

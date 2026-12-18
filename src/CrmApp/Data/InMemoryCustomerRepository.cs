@@ -34,6 +34,8 @@ public class InMemoryCustomerRepository : ICustomerRepository
         stored.Name = customer.Name;
         stored.Email = customer.Email;
         stored.Company = customer.Company;
+        stored.Type = customer.Type;
+        stored.Status = customer.Status;
         stored.DealValue = customer.DealValue;
     }
 
