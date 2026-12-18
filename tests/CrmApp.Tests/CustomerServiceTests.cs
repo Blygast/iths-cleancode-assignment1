@@ -124,6 +124,15 @@ public class CustomerServiceTests
     }
 
     [Fact]
+    public void Add_with_an_email_that_differs_only_in_case_is_rejected()
+    {
+        var ex = Assert.Throws<ValidationException>(() =>
+            _svc.Add(new Customer { Name = "Cecilia", Email = "ANNA@example.test" }));
+
+        Assert.Equal("E-post finns redan", ex.Message);
+    }
+
+    [Fact]
     public void Update_to_an_email_used_by_someone_else_is_rejected()
     {
         var changed = new Customer { Id = 2, Name = "Bo Testsson", Email = "anna@example.test" };
