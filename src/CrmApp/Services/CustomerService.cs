@@ -3,12 +3,18 @@ namespace CrmApp;
 public class CustomerService : ICustomerService
 {
     private readonly Data.ICustomerRepository _customers;
+    private readonly Data.INoteRepository _notes;
     private readonly IWelcomeMailSender _mail;
     private readonly ICustomerValidator _validator;
 
-    public CustomerService(Data.ICustomerRepository customers, IWelcomeMailSender mail, ICustomerValidator validator)
+    public CustomerService(
+        Data.ICustomerRepository customers,
+        Data.INoteRepository notes,
+        IWelcomeMailSender mail,
+        ICustomerValidator validator)
     {
         _customers = customers;
+        _notes = notes;
         _mail = mail;
         _validator = validator;
     }
@@ -63,7 +69,11 @@ public class CustomerService : ICustomerService
         _customers.Update(customer);
     }
 
-    public void Delete(int id) => _customers.Delete(id);
+    public void Delete(int id)
+    {
+        _customers.Delete(id);
+        _notes.DeleteForCustomer(id);
+    }
 
     public void Archive(int id) => GetById(id)?.Archive();
 

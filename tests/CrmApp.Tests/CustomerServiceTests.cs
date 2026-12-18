@@ -16,7 +16,7 @@ public class CustomerServiceTests
             new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20 },
         });
 
-        _svc = new CustomerService(customers, _mail, new CustomerValidator());
+        _svc = new CustomerService(customers, new InMemoryNoteRepository(), _mail, new CustomerValidator());
     }
 
     [Fact]
@@ -136,7 +136,7 @@ public class CustomerServiceTests
     {
         var repo = new InMemoryCustomerRepository(Enumerable.Range(1, 11)
             .Select(i => new Customer { Id = i, Name = "Kund " + i, Email = "kund" + i + "@example.test" }));
-        var service = new CustomerService(repo, new RecordingMailSender(), new CustomerValidator());
+        var service = new CustomerService(repo, new InMemoryNoteRepository(), new RecordingMailSender(), new CustomerValidator());
 
         var first = service.GetPage("", CustomerSort.Name, 0, 10);
         var second = service.GetPage("", CustomerSort.Name, 1, 10);

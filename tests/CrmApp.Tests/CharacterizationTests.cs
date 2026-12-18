@@ -24,7 +24,7 @@ public class CharacterizationTests
             new Note { Id = 1, CustomerId = 1, Text = "Ring om offerten", Due = DateTime.Today.AddDays(-1) },
         });
 
-        _customers = new CustomerService(_customerRepo, new RecordingMailSender(), new CustomerValidator());
+        _customers = new CustomerService(_customerRepo, noteRepo, new RecordingMailSender(), new CustomerValidator());
         _notes = new NoteService(noteRepo);
     }
 
