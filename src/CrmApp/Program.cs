@@ -19,6 +19,7 @@ builder.Services.AddSingleton<IWelcomeMailSender, ConsoleWelcomeMailSender>();
 builder.Services.AddSingleton<IPriceRule, StandardPriceRule>();
 builder.Services.AddSingleton<IPriceRule, PremiumPriceRule>();
 builder.Services.AddSingleton<IPriceRule, VipPriceRule>();
+builder.Services.AddSingleton<IPriceRule, StudentPriceRule>();
 builder.Services.AddSingleton<IPriceCalculator, PriceCalculator>();
 
 var app = builder.Build();
