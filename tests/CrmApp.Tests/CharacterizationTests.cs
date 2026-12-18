@@ -99,14 +99,13 @@ public class CharacterizationTests
     }
 
     [Fact]
-    public void Csv_export_does_not_escape_semicolons()
+    public void Csv_export_quotes_values_that_contain_a_semicolon()
     {
         _customerRepo.Add(new Customer { Name = "Semikolon;Kund", Email = "semi@example.test", Company = "A;B" });
 
         var csv = new CustomerReport(_customerRepo).ExportCsv();
 
-        Assert.Contains("4;Semikolon;Kund;semi@example.test", csv);
-        Assert.DoesNotContain("\"", csv);
+        Assert.Contains("4;\"Semikolon;Kund\";semi@example.test", csv);
     }
 
     [Fact]

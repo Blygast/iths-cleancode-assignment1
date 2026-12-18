@@ -44,6 +44,27 @@ public class ReportTests
     }
 
     [Fact]
+    public void Csv_export_escapes_a_quote_by_doubling_it()
+    {
+        var repo = new InMemoryCustomerRepository(new List<Customer>
+        {
+            new Customer { Id = 1, Name = "Råd\"givare", Email = "rad@example.test" },
+        });
+
+        var csv = new CustomerReport(repo).ExportCsv();
+
+        Assert.Contains("\"Råd\"\"givare\"", csv);
+    }
+
+    [Fact]
+    public void Csv_export_leaves_plain_values_unchanged()
+    {
+        var lines = _report.ExportCsv().TrimEnd('\n').Split('\n');
+
+        Assert.Equal("1;Anna;anna@example.test", lines[1]);
+    }
+
+    [Fact]
     public void Money_is_formatted_with_two_decimals()
     {
         Assert.Equal("1250,10 kr", Money.Format(1250.1));
