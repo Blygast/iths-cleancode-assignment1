@@ -4,7 +4,7 @@ Här listas de code smells och antipatterns jag hittade i startkoden, var de sat
 
 **Notis:** de punkter som är markerade Åtgärdas senare om kunden önskar det har jag inte ändrat. Det kan göras i ett senare skede om kunden vill, utan att resten av arbetet behöver göras om.
 
-| # | Smell eller antipattern | Var i startkoden | Varför det är ett problem | Vad jag gjorde |
+| # | Smell eller antipattern | Var i koden | Varför det är ett problem | Vad jag gjorde |
 | --- | --- | --- | --- | --- |
 | 1 | Statisk global data | `Store.cs`, `public static List<Customer> Customers` | All kod kände till att datan låg i en statisk lista. Testerna delade samma lista och påverkade varandra, och listan kunde ändras var som helst ifrån. | Bröt ut `ICustomerRepository` och `INoteRepository` med implementationer i minnet. Testerna får varsitt repository, och nästa labb kan byta till en databas utan att röra tjänsterna. |
 | 2 | Klass med flera ansvar | `CrmService.cs` (14 metoder) | Samma klass skötte kunder, anteckningar, statistik, export till CSV, utskick av mejl och validering. Svårt att testa och att ändra i utan att påverka annat. | Delade upp i `ICustomerService`, `INoteService`, `ICustomerReport` och `IWelcomeMailSender`. |
@@ -24,3 +24,4 @@ Här listas de code smells och antipatterns jag hittade i startkoden, var de sat
 | 16 | Vyn läser datalagret direkt | `Notes.razor`: `Store.Customers.FirstOrDefault(...).Name` | Vyn kände till `Store`, och saknad kund gav `NullReferenceException` (varning CS8602). | Vyn använder `ICustomerService` och visar `(borttagen kund)` om kunden är borta. |
 | 17 | Två ställen med sidstorlek | `Customers.razor`: `Take(9)` men `Next()` räknade med 10 | En kund per sida kunde hoppas över, och den sista sidan blev fel. | En konstant `PageSize` som används både av `Paging` och vyn. |
 | 18 | Statisk seeddata i samma klass som datalagret | `Store.cs` | Seeddata var blandad med den muterbara listan. | Flyttade den till `Data/SeedData.cs`. |
+| 19 | Delad data mellan användare | `ServiceRegistration` registrerar repositoryna som singleton | Alla användare delar samma listor i minnet. En ändring syns för alla, och en omstart tömmer datan. | Medvetet kvar för att beteendet ska vara som i startkoden. Åtgärdas senare om kunden önskar det (scoped repository eller databas). |
