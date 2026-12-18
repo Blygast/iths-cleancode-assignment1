@@ -1,0 +1,51 @@
+namespace CrmApp;
+
+public class CustomerService : ICustomerService
+{
+    private readonly Data.ICustomerRepository _customers;
+    private readonly IWelcomeMailSender _mail;
+
+    public CustomerService(Data.ICustomerRepository customers, IWelcomeMailSender mail)
+    {
+        _customers = customers;
+        _mail = mail;
+    }
+
+    public IReadOnlyList<Customer> GetAll() => _customers.GetAll();
+
+    public Customer? GetById(int id) => _customers.GetById(id);
+
+    public IReadOnlyList<Customer> Search(string query)
+    {
+        return _customers.GetAll()
+            .Where(c => c.Name.Contains(query) || c.Company.ToLower().Contains(query.ToLower()))
+            .ToList();
+    }
+
+    public void Add(Customer customer)
+    {
+        if (_customers.EmailExists(customer.Email))
+            throw new InvalidOperationException("E-post finns redan");
+
+        _customers.Add(customer);
+        _mail.Send(customer);
+    }
+
+    public void Update(Customer customer)
+    {
+        var old = GetById(customer.Id);
+        if (old == null) return;
+        if (customer.Email.Contains("@") == false)
+            throw new InvalidOperationException("Ogiltig e-post");
+        if (customer.Name == "")
+            throw new InvalidOperationException("Namn saknas");
+
+        _customers.Update(customer);
+    }
+
+    public void Delete(int id) => _customers.Delete(id);
+
+    public void Archive(int id) => GetById(id)?.Archive();
+
+    public double GetTotalValue() => _customers.GetAll().Sum(c => c.DealValue);
+}

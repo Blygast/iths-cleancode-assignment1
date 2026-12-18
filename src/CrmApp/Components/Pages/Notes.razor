@@ -1,6 +1,7 @@
 @page "/notes"
 @rendermode InteractiveServer
-@inject ICrmService svc
+@inject ICustomerService CustomerService
+@inject INoteService NoteService
 
 <PageTitle>Anteckningar</PageTitle>
 
@@ -11,7 +12,7 @@
     @foreach (var n in notes)
     {
         <tr>
-            <td>@(svc.GetById(n.CustomerId)!.Name)</td>
+            <td>@(CustomerService.GetById(n.CustomerId)!.Name)</td>
             <td>@n.Text</td>
             <td>@n.Due.ToString("yyyy-MM-dd")</td>
             <td>@(n.Due < DateTime.Now && !n.Done ? "FÖRSENAD" : "ok")</td>
@@ -23,7 +24,7 @@
 <h2>Ny anteckning</h2>
 <div>
     <select @bind="customerId">
-        @foreach (var c in svc.GetAll())
+        @foreach (var c in CustomerService.GetAll())
         {
             <option value="@c.Id">@c.Name</option>
         }
@@ -41,19 +42,19 @@
 
     protected override void OnInitialized()
     {
-        notes = svc.GetNotes();
+        notes = NoteService.GetAll();
     }
 
     private void Add()
     {
-        svc.AddNote(new Note { CustomerId = customerId, Text = text, Due = due });
+        NoteService.Add(new Note { CustomerId = customerId, Text = text, Due = due });
         text = "";
-        notes = svc.GetNotes();
+        notes = NoteService.GetAll();
     }
 
     private void Remove(int id)
     {
-        svc.DeleteNote(id);
-        notes = svc.GetNotes();
+        NoteService.Delete(id);
+        notes = NoteService.GetAll();
     }
 }

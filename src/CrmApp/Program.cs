@@ -10,7 +10,10 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddSingleton<ICustomerRepository, InMemoryCustomerRepository>();
 builder.Services.AddSingleton<INoteRepository, InMemoryNoteRepository>();
-builder.Services.AddSingleton<ICrmService, CrmService>();
+builder.Services.AddSingleton<ICustomerService, CustomerService>();
+builder.Services.AddSingleton<INoteService, NoteService>();
+builder.Services.AddSingleton<ICustomerReport, CustomerReport>();
+builder.Services.AddSingleton<IWelcomeMailSender, ConsoleWelcomeMailSender>();
 
 var app = builder.Build();
 

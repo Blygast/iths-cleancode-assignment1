@@ -1,7 +1,8 @@
 @page "/"
 @page "/customers"
 @rendermode InteractiveServer
-@inject ICrmService svc
+@inject ICustomerService CustomerService
+@inject ICustomerReport Report
 
 <PageTitle>Kunder</PageTitle>
 
@@ -82,9 +83,9 @@
 
     private void Load()
     {
-        all = svc.GetAll();
-        total = svc.GetTotalValue();
-        stats = svc.Stats();
+        all = CustomerService.GetAll();
+        total = CustomerService.GetTotalValue();
+        stats = Report.Stats();
         Paginate();
     }
 
@@ -95,7 +96,7 @@
 
     private void DoSearch()
     {
-        all = svc.Search(search);
+        all = CustomerService.Search(search);
         page = 0;
         Paginate();
     }
@@ -130,13 +131,13 @@
 
     private void Archive(int id)
     {
-        svc.Archive(id);
+        CustomerService.Archive(id);
         Load();
     }
 
     private void Remove(int id)
     {
-        svc.Delete(id);
+        CustomerService.Delete(id);
         Load();
     }
 
@@ -162,13 +163,12 @@
                             tmp.Type = type;
                             tmp.Status = "Lead";
                             tmp.DealValue = dealValue;
-                            svc.Add(tmp);
-                            svc.SendWelcomeMail(tmp);
+                            CustomerService.Add(tmp);
                         }
                         catch { }
                         msg = "Sparat!";
                         name = ""; email = ""; company = ""; dealValue = 0;
-                        stats = svc.Stats();
+                        stats = Report.Stats();
                         Load();
                     }
                     else { msg = "Ogiltig e-post"; }

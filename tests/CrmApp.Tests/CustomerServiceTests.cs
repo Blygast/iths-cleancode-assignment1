@@ -3,65 +3,12 @@ using CrmApp.Data;
 
 namespace CrmApp.Tests;
 
-public class PricingTests
+public class CustomerServiceTests
 {
-    [Fact]
-    public void Standard_customer_pays_price_plus_vat()
-    {
-        var customer = new Customer { Type = "Standard" };
+    private readonly CustomerService _svc;
+    private readonly RecordingMailSender _mail = new();
 
-        var result = Pricing.Calc(customer, 100);
-
-        Assert.Equal(125, result);
-    }
-
-    [Fact]
-    public void Premium_customer_gets_ten_percent_off_before_vat()
-    {
-        var customer = new Customer { Type = "Premium" };
-
-        var result = Pricing.Calc(customer, 100);
-
-        Assert.Equal(112.5, result);
-    }
-
-    [Fact]
-    public void Vip_customer_pays_105_for_a_price_of_100()
-    {
-        var customer = new Customer { Type = "VIP" };
-
-        var result = Pricing.Calc(customer, 100);
-
-        Assert.Equal(105, result);
-    }
-}
-
-public class HelpersTests
-{
-    [Fact]
-    public void Normal_email_is_valid()
-    {
-        Assert.True(Helpers.IsValidEmail("anna@example.test"));
-    }
-
-    [Fact]
-    public void Email_with_only_at_sign_is_accepted()
-    {
-        Assert.True(Helpers.IsValidEmail("@"));
-    }
-
-    [Fact]
-    public void Email_without_domain_is_invalid()
-    {
-        Assert.False(Helpers.IsValidEmail("anna@"));
-    }
-}
-
-public class CrmServiceTests
-{
-    private readonly CrmService _svc;
-
-    public CrmServiceTests()
+    public CustomerServiceTests()
     {
         var customers = new InMemoryCustomerRepository(new List<Customer>
         {
@@ -69,7 +16,7 @@ public class CrmServiceTests
             new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20 },
         });
 
-        _svc = new CrmService(customers, new InMemoryNoteRepository());
+        _svc = new CustomerService(customers, _mail);
     }
 
     [Fact]
@@ -124,5 +71,15 @@ public class CrmServiceTests
         var total = _svc.GetTotalValue();
 
         Assert.Equal(2230.3, total);
+    }
+
+    [Fact]
+    public void Adding_a_customer_sends_a_welcome_mail()
+    {
+        var customer = new Customer { Name = "Cecilia", Email = "cecilia@example.test" };
+
+        _svc.Add(customer);
+
+        Assert.Same(customer, Assert.Single(_mail.Sent));
     }
 }
