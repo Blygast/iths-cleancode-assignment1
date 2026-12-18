@@ -61,14 +61,35 @@ public class HelpersTests
     }
 
     [Fact]
-    public void Email_with_only_at_sign_is_accepted()
+    public void Email_with_only_at_sign_is_invalid()
     {
-        Assert.True(Helpers.IsValidEmail("@"));
+        Assert.False(Helpers.IsValidEmail("@"));
     }
 
     [Fact]
     public void Email_without_domain_is_invalid()
     {
         Assert.False(Helpers.IsValidEmail("anna@"));
+    }
+
+    [Fact]
+    public void Email_without_local_part_is_invalid()
+    {
+        Assert.False(Helpers.IsValidEmail("@example.test"));
+    }
+
+    [Fact]
+    public void Email_without_a_dot_in_the_domain_is_invalid()
+    {
+        Assert.False(Helpers.IsValidEmail("anna@example"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("anna")]
+    [InlineData("anna @example.test")]
+    public void Email_that_is_not_an_address_is_invalid(string email)
+    {
+        Assert.False(Helpers.IsValidEmail(email));
     }
 }
