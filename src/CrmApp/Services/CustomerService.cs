@@ -4,11 +4,13 @@ public class CustomerService : ICustomerService
 {
     private readonly Data.ICustomerRepository _customers;
     private readonly IWelcomeMailSender _mail;
+    private readonly ICustomerValidator _validator;
 
-    public CustomerService(Data.ICustomerRepository customers, IWelcomeMailSender mail)
+    public CustomerService(Data.ICustomerRepository customers, IWelcomeMailSender mail, ICustomerValidator validator)
     {
         _customers = customers;
         _mail = mail;
+        _validator = validator;
     }
 
     public IReadOnlyList<Customer> GetAll() => _customers.GetAll();
@@ -24,8 +26,10 @@ public class CustomerService : ICustomerService
 
     public void Add(Customer customer)
     {
+        _validator.Validate(customer);
+
         if (_customers.EmailExists(customer.Email))
-            throw new InvalidOperationException("E-post finns redan");
+            throw new ValidationException("E-post finns redan");
 
         _customers.Add(customer);
         _mail.Send(customer);
@@ -35,10 +39,11 @@ public class CustomerService : ICustomerService
     {
         var old = GetById(customer.Id);
         if (old == null) return;
-        if (customer.Email.Contains("@") == false)
-            throw new InvalidOperationException("Ogiltig e-post");
-        if (customer.Name == "")
-            throw new InvalidOperationException("Namn saknas");
+
+        _validator.Validate(customer);
+
+        if (_customers.EmailExists(customer.Email, customer.Id))
+            throw new ValidationException("E-post finns redan");
 
         _customers.Update(customer);
     }

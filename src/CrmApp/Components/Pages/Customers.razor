@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 @inject ICustomerService CustomerService
 @inject ICustomerReport Report
+@inject IPriceCalculator Pricing
 
 <PageTitle>Kunder</PageTitle>
 
@@ -32,7 +33,7 @@
             <td>@c.Type</td>
             <td>@c.Status</td>
             <td>@c.DealValue</td>
-            <td>@Pricing.Calc(c, c.DealValue)</td>
+            <td>@Pricing.Calculate(c.Type, c.DealValue)</td>
             <td>
                 <button @onclick="() => Archive(c.Id)">Arkivera</button>
                 <button @onclick="() => Remove(c.Id)">Radera</button>
@@ -54,9 +55,10 @@
     <input placeholder="E-post" @bind="email" />
     <input placeholder="Företag" @bind="company" />
     <select @bind="type">
-        <option>Standard</option>
-        <option>Premium</option>
-        <option>VIP</option>
+        @foreach (var customerType in Pricing.CustomerTypes)
+        {
+            <option>@customerType</option>
+        }
     </select>
     <input type="number" step="0.01" placeholder="Dealvärde" @bind="dealValue" />
     <button @onclick="Save">Spara</button>
@@ -143,40 +145,26 @@
 
     private void Save()
     {
-        // TODO: flytta validering
-        if (name != "")
+        var customer = new Customer
         {
-            if (email != "")
-            {
-                if (email.Contains("@"))
-                {
-                    if (Helpers.IsValidEmail(email))
-                    {
-                        try
-                        {
-                            Customer tmp;
-                            if (type == "Premium") tmp = new PremiumCustomer();
-                            else tmp = new Customer();
-                            tmp.Name = name;
-                            tmp.Email = email;
-                            tmp.Company = company;
-                            tmp.Type = type;
-                            tmp.Status = "Lead";
-                            tmp.DealValue = dealValue;
-                            CustomerService.Add(tmp);
-                        }
-                        catch { }
-                        msg = "Sparat!";
-                        name = ""; email = ""; company = ""; dealValue = 0;
-                        stats = Report.Stats();
-                        Load();
-                    }
-                    else { msg = "Ogiltig e-post"; }
-                }
-                else { msg = "Ogiltig e-post"; }
-            }
-            else { msg = "E-post saknas"; }
+            Name = name,
+            Email = email,
+            Company = company,
+            Type = type,
+            Status = "Lead",
+            DealValue = dealValue,
+        };
+
+        try
+        {
+            CustomerService.Add(customer);
+            msg = "Sparat!";
+            name = ""; email = ""; company = ""; dealValue = 0;
+            Load();
         }
-        else { msg = "Namn saknas"; }
+        catch (ValidationException ex)
+        {
+            msg = ex.Message;
+        }
     }
 }

@@ -16,7 +16,7 @@ public class CustomerServiceTests
             new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20 },
         });
 
-        _svc = new CustomerService(customers, _mail);
+        _svc = new CustomerService(customers, _mail, new CustomerValidator());
     }
 
     [Fact]
@@ -81,5 +81,53 @@ public class CustomerServiceTests
         _svc.Add(customer);
 
         Assert.Same(customer, Assert.Single(_mail.Sent));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Add_without_a_name_is_rejected(string name)
+    {
+        var ex = Assert.Throws<ValidationException>(() =>
+            _svc.Add(new Customer { Name = name, Email = "namn@example.test" }));
+
+        Assert.Equal("Namn saknas", ex.Message);
+    }
+
+    [Fact]
+    public void Add_without_an_email_is_rejected()
+    {
+        var ex = Assert.Throws<ValidationException>(() =>
+            _svc.Add(new Customer { Name = "Cecilia", Email = "" }));
+
+        Assert.Equal("E-post saknas", ex.Message);
+    }
+
+    [Fact]
+    public void Add_with_an_invalid_email_is_rejected()
+    {
+        var ex = Assert.Throws<ValidationException>(() =>
+            _svc.Add(new Customer { Name = "Cecilia", Email = "cecilia.example.test" }));
+
+        Assert.Equal("Ogiltig e-post", ex.Message);
+    }
+
+    [Fact]
+    public void Add_with_an_email_that_already_exists_is_rejected()
+    {
+        var ex = Assert.Throws<ValidationException>(() =>
+            _svc.Add(new Customer { Name = "Cecilia", Email = "anna@example.test" }));
+
+        Assert.Equal("E-post finns redan", ex.Message);
+    }
+
+    [Fact]
+    public void Update_to_an_email_used_by_someone_else_is_rejected()
+    {
+        var changed = new Customer { Id = 2, Name = "Bo Testsson", Email = "anna@example.test" };
+
+        var ex = Assert.Throws<ValidationException>(() => _svc.Update(changed));
+
+        Assert.Equal("E-post finns redan", ex.Message);
     }
 }

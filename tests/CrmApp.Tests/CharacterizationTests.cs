@@ -1,5 +1,6 @@
 using CrmApp;
 using CrmApp.Data;
+using CrmApp.Pricing;
 
 namespace CrmApp.Tests;
 
@@ -23,7 +24,7 @@ public class CharacterizationTests
             new Note { Id = 1, CustomerId = 1, Text = "Ring om offerten", Due = DateTime.Today.AddDays(-1) },
         });
 
-        _customers = new CustomerService(_customerRepo, new RecordingMailSender());
+        _customers = new CustomerService(_customerRepo, new RecordingMailSender(), new CustomerValidator());
         _notes = new NoteService(noteRepo);
     }
 
@@ -122,7 +123,14 @@ public class CharacterizationTests
     [Fact]
     public void Unknown_customer_type_is_priced_as_standard()
     {
-        Assert.Equal(125, Pricing.Calc(new Customer { Type = "Student" }, 100));
+        var calculator = new PriceCalculator(new IPriceRule[]
+        {
+            new StandardPriceRule(),
+            new PremiumPriceRule(),
+            new VipPriceRule(),
+        });
+
+        Assert.Equal(125, calculator.Calculate("Student", 100));
     }
 
     [Fact]
