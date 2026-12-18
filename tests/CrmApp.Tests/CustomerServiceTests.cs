@@ -66,6 +66,14 @@ public class CustomerServiceTests
     }
 
     [Fact]
+    public void Archiving_a_premium_customer_sets_the_status_to_arkiverad()
+    {
+        _svc.Archive(2);
+
+        Assert.Equal("Arkiverad", _svc.GetById(2)!.Status);
+    }
+
+    [Fact]
     public void Total_value_is_the_sum_of_all_deals()
     {
         var total = _svc.GetTotalValue();
