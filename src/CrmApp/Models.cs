@@ -31,4 +31,6 @@ public class Note
     public string Text { get; set; } = "";
     public DateTime Due { get; set; }
     public bool Done { get; set; }
+
+    public bool IsOverdue(DateTime today) => !Done && Due.Date < today.Date;
 }

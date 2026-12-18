@@ -15,7 +15,7 @@
             <td>@(CustomerService.GetById(n.CustomerId)!.Name)</td>
             <td>@n.Text</td>
             <td>@n.Due.ToString("yyyy-MM-dd")</td>
-            <td>@(n.Due < DateTime.Now && !n.Done ? "FÖRSENAD" : "ok")</td>
+            <td>@(n.IsOverdue(DateTime.Today) ? "FÖRSENAD" : "ok")</td>
             <td><button @onclick="() => Remove(n.Id)">Ta bort</button></td>
         </tr>
     }
