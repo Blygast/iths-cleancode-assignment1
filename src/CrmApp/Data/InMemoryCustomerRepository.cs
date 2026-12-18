@@ -40,5 +40,6 @@ public class InMemoryCustomerRepository : ICustomerRepository
     public void Delete(int id) => _customers.RemoveAll(c => c.Id == id);
 
     public bool EmailExists(string email, int exceptCustomerId = 0) =>
-        _customers.Any(c => c.Id != exceptCustomerId && c.Email == email);
+        _customers.Any(c => c.Id != exceptCustomerId
+                            && string.Equals(c.Email, email, StringComparison.OrdinalIgnoreCase));
 }
