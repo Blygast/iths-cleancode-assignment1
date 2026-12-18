@@ -1,8 +1,8 @@
 namespace CrmApp;
 
-public static class Helpers
+public static class EmailAddress
 {
-    public static bool IsValidEmail(string email)
+    public static bool IsValid(string email)
     {
         if (string.IsNullOrWhiteSpace(email) || email.Any(char.IsWhiteSpace))
             return false;

@@ -15,7 +15,7 @@ public class CustomerValidator : ICustomerValidator
         if (string.IsNullOrWhiteSpace(customer.Email))
             throw new ValidationException("E-post saknas");
 
-        if (!Helpers.IsValidEmail(customer.Email))
+        if (!EmailAddress.IsValid(customer.Email))
             throw new ValidationException("Ogiltig e-post");
     }
 }

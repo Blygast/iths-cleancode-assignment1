@@ -52,36 +52,36 @@ public class PricingTests
     }
 }
 
-public class HelpersTests
+public class EmailAddressTests
 {
     [Fact]
     public void Normal_email_is_valid()
     {
-        Assert.True(Helpers.IsValidEmail("anna@example.test"));
+        Assert.True(EmailAddress.IsValid("anna@example.test"));
     }
 
     [Fact]
     public void Email_with_only_at_sign_is_invalid()
     {
-        Assert.False(Helpers.IsValidEmail("@"));
+        Assert.False(EmailAddress.IsValid("@"));
     }
 
     [Fact]
     public void Email_without_domain_is_invalid()
     {
-        Assert.False(Helpers.IsValidEmail("anna@"));
+        Assert.False(EmailAddress.IsValid("anna@"));
     }
 
     [Fact]
     public void Email_without_local_part_is_invalid()
     {
-        Assert.False(Helpers.IsValidEmail("@example.test"));
+        Assert.False(EmailAddress.IsValid("@example.test"));
     }
 
     [Fact]
     public void Email_without_a_dot_in_the_domain_is_invalid()
     {
-        Assert.False(Helpers.IsValidEmail("anna@example"));
+        Assert.False(EmailAddress.IsValid("anna@example"));
     }
 
     [Theory]
@@ -90,6 +90,6 @@ public class HelpersTests
     [InlineData("anna @example.test")]
     public void Email_that_is_not_an_address_is_invalid(string email)
     {
-        Assert.False(Helpers.IsValidEmail(email));
+        Assert.False(EmailAddress.IsValid(email));
     }
 }
