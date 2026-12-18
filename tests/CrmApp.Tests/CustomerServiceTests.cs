@@ -130,4 +130,20 @@ public class CustomerServiceTests
 
         Assert.Equal("E-post finns redan", ex.Message);
     }
+
+    [Fact]
+    public void The_customer_list_pages_ten_at_a_time()
+    {
+        var repo = new InMemoryCustomerRepository(Enumerable.Range(1, 11)
+            .Select(i => new Customer { Id = i, Name = "Kund " + i, Email = "kund" + i + "@example.test" }));
+        var service = new CustomerService(repo, new RecordingMailSender(), new CustomerValidator());
+
+        var first = service.GetPage("", CustomerSort.Name, 0, 10);
+        var second = service.GetPage("", CustomerSort.Name, 1, 10);
+
+        Assert.Equal(10, first.Items.Count);
+        Assert.True(first.HasNext);
+        Assert.Single(second.Items);
+        Assert.False(second.HasNext);
+    }
 }

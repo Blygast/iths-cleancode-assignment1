@@ -24,6 +24,20 @@ public class CustomerService : ICustomerService
             .ToList();
     }
 
+    public PagedResult<Customer> GetPage(string query, CustomerSort sort, int pageIndex, int pageSize)
+    {
+        var matches = Search(query);
+
+        var sorted = sort switch
+        {
+            CustomerSort.Company => matches.OrderBy(c => c.Company, StringComparer.Ordinal),
+            CustomerSort.DealValueDescending => matches.OrderByDescending(c => c.DealValue),
+            _ => matches.OrderBy(c => c.Name, StringComparer.Ordinal),
+        };
+
+        return Paging.Page(sorted.ToList(), pageIndex, pageSize);
+    }
+
     public void Add(Customer customer)
     {
         _validator.Validate(customer);

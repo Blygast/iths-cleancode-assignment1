@@ -13,17 +13,17 @@
     <input placeholder="Sök namn eller företag" @bind="search" />
     <button @onclick="DoSearch">Sök</button>
     <button @onclick="Reset">Visa alla</button>
-    <select @bind="sortBy">
-        <option value="name">Namn</option>
-        <option value="company">Företag</option>
-        <option value="value">Värde</option>
+    <select @bind="sort">
+        <option value="@CustomerSort.Name">Namn</option>
+        <option value="@CustomerSort.Company">Företag</option>
+        <option value="@CustomerSort.DealValueDescending">Värde</option>
     </select>
     <button @onclick="DoSort">Sortera</button>
 </div>
 
 <table border="1" cellpadding="4">
     <tr><th>Id</th><th>Namn</th><th>E-post</th><th>Företag</th><th>Typ</th><th>Status</th><th>Värde</th><th>Pris inkl moms</th><th></th></tr>
-    @foreach (var c in pageItems)
+    @foreach (var c in pageOfCustomers.Items)
     {
         <tr>
             <td>@c.Id</td>
@@ -43,9 +43,9 @@
 </table>
 
 <div>
-    <button @onclick="Prev">&lt;</button>
-    Sida @(page + 1)
-    <button @onclick="Next">&gt;</button>
+    <button @onclick="Prev" disabled="@(!pageOfCustomers.HasPrevious)">&lt;</button>
+    Sida @(pageOfCustomers.PageIndex + 1) av @pageOfCustomers.TotalPages
+    <button @onclick="Next" disabled="@(!pageOfCustomers.HasNext)">&gt;</button>
     &nbsp; Totalt dealvärde: @total
 </div>
 
@@ -67,11 +67,12 @@
 <pre>@stats</pre>
 
 @code {
-    private IReadOnlyList<Customer> all = new List<Customer>();
-    private List<Customer> pageItems = new();
-    private string search = "";
-    private string sortBy = "name";
+    private const int PageSize = 10;
+
+    private PagedResult<Customer> pageOfCustomers = PagedResult<Customer>.Empty(PageSize);
     private int page = 0;
+    private string search = "";
+    private CustomerSort sort = CustomerSort.Name;
     private double total;
     private string msg = "";
     private string name = "", email = "", company = "", type = "Standard";
@@ -85,22 +86,20 @@
 
     private void Load()
     {
-        all = CustomerService.GetAll();
         total = CustomerService.GetTotalValue();
         stats = Report.Stats();
-        Paginate();
+        LoadPage();
     }
 
-    private void Paginate()
+    private void LoadPage()
     {
-        pageItems = all.Skip(page * 10).Take(9).ToList();
+        pageOfCustomers = CustomerService.GetPage(search, sort, page, PageSize);
     }
 
     private void DoSearch()
     {
-        all = CustomerService.Search(search);
         page = 0;
-        Paginate();
+        LoadPage();
     }
 
     private void Reset()
@@ -112,23 +111,20 @@
 
     private void DoSort()
     {
-        if (sortBy == "name") all = all.OrderBy(c => c.Name, StringComparer.Ordinal).ToList();
-        else if (sortBy == "company") all = all.OrderBy(c => c.Company, StringComparer.Ordinal).ToList();
-        else if (sortBy == "value") all = all.OrderByDescending(c => c.DealValue).ToList();
         page = 0;
-        Paginate();
+        LoadPage();
     }
 
     private void Prev()
     {
-        if (page > 0) page--;
-        Paginate();
+        if (pageOfCustomers.HasPrevious) page--;
+        LoadPage();
     }
 
     private void Next()
     {
-        if ((page + 1) * 10 < all.Count) page++;
-        Paginate();
+        if (pageOfCustomers.HasNext) page++;
+        LoadPage();
     }
 
     private void Archive(int id)
