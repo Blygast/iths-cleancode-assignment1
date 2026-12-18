@@ -1,10 +1,10 @@
 # Code smells och antipatterns
 
-Här listas de code smells och antipatterns vi hittade i startkoden, var de satt och vad vi gjorde med dem. Ett par saker har vi medvetet lämnat kvar.
+Här listas de code smells och antipatterns jag hittade i startkoden, var de satt och vad jag gjorde med dem. Ett par saker har jag medvetet lämnat kvar.
 
-**Notis:** de punkter som är markerade Åtgärdas senare om kunden önskar det har vi inte ändrat. Det kan göras i ett senare skede om kunden vill, utan att resten av arbetet behöver göras om.
+**Notis:** de punkter som är markerade Åtgärdas senare om kunden önskar det har jag inte ändrat. Det kan göras i ett senare skede om kunden vill, utan att resten av arbetet behöver göras om.
 
-| # | Smell eller antipattern | Var i startkoden | Varför det är ett problem | Vad vi gjorde |
+| # | Smell eller antipattern | Var i startkoden | Varför det är ett problem | Vad jag gjorde |
 | --- | --- | --- | --- | --- |
 | 1 | Statisk global data | `Store.cs`, `public static List<Customer> Customers` | All kod kände till att datan låg i en statisk lista. Testerna delade samma lista och påverkade varandra, och listan kunde ändras var som helst ifrån. | Bröt ut `ICustomerRepository` och `INoteRepository` med implementationer i minnet. Testerna får varsitt repository, och nästa labb kan byta till en databas utan att röra tjänsterna. |
 | 2 | Klass med flera ansvar | `CrmService.cs` (14 metoder) | Samma klass skötte kunder, anteckningar, statistik, export till CSV, utskick av mejl och validering. Svårt att testa och att ändra i utan att påverka annat. | Delade upp i `ICustomerService`, `INoteService`, `ICustomerReport` och `IWelcomeMailSender`. |
