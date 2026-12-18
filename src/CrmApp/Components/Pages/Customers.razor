@@ -32,8 +32,8 @@
             <td>@c.Company</td>
             <td>@c.Type</td>
             <td>@c.Status</td>
-            <td>@c.DealValue</td>
-            <td>@Pricing.Calculate(c.Type, c.DealValue)</td>
+            <td>@Money.Format(c.DealValue)</td>
+            <td>@Money.Format(Pricing.Calculate(c.Type, c.DealValue))</td>
             <td>
                 <button @onclick="() => Archive(c.Id)">Arkivera</button>
                 <button @onclick="() => Remove(c.Id)">Radera</button>
@@ -46,7 +46,7 @@
     <button @onclick="Prev" disabled="@(!pageOfCustomers.HasPrevious)">&lt;</button>
     Sida @(pageOfCustomers.PageIndex + 1) av @pageOfCustomers.TotalPages
     <button @onclick="Next" disabled="@(!pageOfCustomers.HasNext)">&gt;</button>
-    &nbsp; Totalt dealvärde: @total
+    &nbsp; Totalt dealvärde: @Money.Format(total)
 </div>
 
 <h2>Ny kund</h2>
