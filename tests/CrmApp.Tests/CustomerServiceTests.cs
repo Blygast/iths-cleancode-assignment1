@@ -74,6 +74,20 @@ public class CustomerServiceTests
     }
 
     [Fact]
+    public void Archiving_is_saved_through_the_repository()
+    {
+        var repo = new DetachingCustomerRepository(new List<Customer>
+        {
+            new Customer { Id = 1, Name = "Anna", Email = "anna@example.test", Company = "Exempel AB", Type = "Standard", Status = "Active", DealValue = 100 },
+        });
+        var service = new CustomerService(repo, new InMemoryNoteRepository(), new RecordingMailSender(), new CustomerValidator());
+
+        service.Archive(1);
+
+        Assert.Equal("Arkiverad", repo.GetById(1)!.Status);
+    }
+
+    [Fact]
     public void Total_value_is_the_sum_of_all_deals()
     {
         var total = _svc.GetTotalValue();
