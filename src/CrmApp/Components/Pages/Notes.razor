@@ -12,7 +12,7 @@
     @foreach (var n in notes)
     {
         <tr>
-            <td>@(CustomerService.GetById(n.CustomerId)!.Name)</td>
+            <td>@(CustomerService.GetById(n.CustomerId)?.Name ?? "(borttagen kund)")</td>
             <td>@n.Text</td>
             <td>@n.Due.ToString("yyyy-MM-dd")</td>
             <td>@(n.IsOverdue(DateTime.Today) ? "FÖRSENAD" : "ok")</td>
@@ -24,7 +24,7 @@
 <h2>Ny anteckning</h2>
 <div>
     <select @bind="customerId">
-        @foreach (var c in CustomerService.GetAll())
+        @foreach (var c in customers)
         {
             <option value="@c.Id">@c.Name</option>
         }
@@ -36,17 +36,22 @@
 
 @code {
     private IReadOnlyList<Note> notes = new List<Note>();
-    private int customerId = 1;
+    private IReadOnlyList<Customer> customers = new List<Customer>();
+    private int customerId = 0;
     private string text = "";
     private DateTime due = DateTime.Today;
 
     protected override void OnInitialized()
     {
+        customers = CustomerService.GetAll();
+        customerId = customers.FirstOrDefault()?.Id ?? 0;
         notes = NoteService.GetAll();
     }
 
     private void Add()
     {
+        if (customerId == 0) return;
+
         NoteService.Add(new Note { CustomerId = customerId, Text = text, Due = due });
         text = "";
         notes = NoteService.GetAll();
