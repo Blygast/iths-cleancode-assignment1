@@ -13,7 +13,7 @@ public class CustomerServiceTests
         var customers = new InMemoryCustomerRepository(new List<Customer>
         {
             new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", DealValue = 1250.10 },
-            new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20 },
+            new Customer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", DealValue = 980.20 },
         });
 
         _svc = new CustomerService(customers, new InMemoryNoteRepository(), _mail, new CustomerValidator());
@@ -57,12 +57,6 @@ public class CustomerServiceTests
         var ids = _svc.GetAll().Select(c => c.Id).ToList();
 
         Assert.Equal(ids.Count, ids.Distinct().Count());
-    }
-
-    [Fact]
-    public void Archiving_a_premium_customer_is_not_supported()
-    {
-        Assert.Throws<NotSupportedException>(() => _svc.Archive(2));
     }
 
     [Fact]
