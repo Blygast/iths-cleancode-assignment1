@@ -3,6 +3,7 @@ namespace CrmApp.Data;
 public class InMemoryCustomerRepository : ICustomerRepository
 {
     private readonly List<Customer> _customers;
+    private int _nextId;
 
     public InMemoryCustomerRepository()
         : this(SeedData.Customers())
@@ -12,6 +13,7 @@ public class InMemoryCustomerRepository : ICustomerRepository
     public InMemoryCustomerRepository(IEnumerable<Customer> customers)
     {
         _customers = customers.ToList();
+        _nextId = _customers.Count == 0 ? 1 : _customers.Max(c => c.Id) + 1;
     }
 
     public IReadOnlyList<Customer> GetAll() => _customers;
@@ -20,7 +22,7 @@ public class InMemoryCustomerRepository : ICustomerRepository
 
     public void Add(Customer customer)
     {
-        customer.Id = _customers.Count + 1;
+        customer.Id = _nextId++;
         _customers.Add(customer);
     }
 
