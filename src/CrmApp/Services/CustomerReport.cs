@@ -25,15 +25,15 @@ public class CustomerReport : ICustomerReport
 
         foreach (var customer in _customers.GetAll())
         {
-            if (customer.Status == "Active") active.Add(customer.DealValue);
-            else if (customer.Status == "Lead") leads.Add(customer.DealValue);
-            else if (customer.Status == "Lost") lost.Add(customer.DealValue);
+            if (customer.Status == CustomerStatus.Active) active.Add(customer.DealValue);
+            else if (customer.Status == CustomerStatus.Lead) leads.Add(customer.DealValue);
+            else if (customer.Status == CustomerStatus.Lost) lost.Add(customer.DealValue);
         }
 
         var text = new StringBuilder();
-        active.WriteTo(text, "Active");
-        leads.WriteTo(text, "Lead");
-        lost.WriteTo(text, "Lost");
+        active.WriteTo(text, CustomerStatus.Active);
+        leads.WriteTo(text, CustomerStatus.Lead);
+        lost.WriteTo(text, CustomerStatus.Lost);
         return text.ToString();
     }
 

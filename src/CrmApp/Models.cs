@@ -12,7 +12,7 @@ public class Customer
 
     public void Archive()
     {
-        Status = "Arkiverad";
+        Status = CustomerStatus.Archived;
     }
 }
 
