@@ -9,8 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-builder.Services.AddSingleton<ICustomerRepository, InMemoryCustomerRepository>();
-builder.Services.AddSingleton<INoteRepository, InMemoryNoteRepository>();
+builder.Services.AddSingleton<ICustomerRepository>(_ => new InMemoryCustomerRepository());
+builder.Services.AddSingleton<INoteRepository>(_ => new InMemoryNoteRepository());
 builder.Services.AddSingleton<ICustomerService, CustomerService>();
 builder.Services.AddSingleton<INoteService, NoteService>();
 builder.Services.AddSingleton<ICustomerReport, CustomerReport>();

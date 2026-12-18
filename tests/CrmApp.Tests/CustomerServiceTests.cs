@@ -20,6 +20,12 @@ public class CustomerServiceTests
     }
 
     [Fact]
+    public void The_default_repository_is_seeded_with_eleven_customers()
+    {
+        Assert.Equal(11, new InMemoryCustomerRepository().GetAll().Count);
+    }
+
+    [Fact]
     public void Search_finds_customer_by_company()
     {
         var result = _svc.Search("testbolaget");
