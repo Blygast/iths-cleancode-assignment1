@@ -110,14 +110,14 @@ public class CharacterizationTests
     }
 
     [Fact]
-    public void A_new_note_reuses_the_id_of_a_deleted_note()
+    public void A_new_note_does_not_reuse_the_id_of_a_deleted_note()
     {
         _notes.Delete(1);
 
         var note = new Note { CustomerId = 2, Text = "Ny anteckning", Due = DateTime.Today };
         _notes.Add(note);
 
-        Assert.Equal(1, note.Id);
+        Assert.Equal(2, note.Id);
     }
 
     [Fact]
