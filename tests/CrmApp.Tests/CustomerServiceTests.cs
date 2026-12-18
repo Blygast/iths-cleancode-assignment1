@@ -108,7 +108,7 @@ public class CustomerServiceTests
         var ex = Assert.Throws<ValidationException>(() =>
             _svc.Add(new Customer { Name = "Cecilia", Email = "" }));
 
-        Assert.Equal("E-post saknas", ex.Message);
+        Assert.Equal("Epost saknas", ex.Message);
     }
 
     [Fact]
@@ -126,7 +126,7 @@ public class CustomerServiceTests
         var ex = Assert.Throws<ValidationException>(() =>
             _svc.Add(new Customer { Name = "Cecilia", Email = "anna@example.test" }));
 
-        Assert.Equal("E-post finns redan", ex.Message);
+        Assert.Equal("Epost finns redan", ex.Message);
     }
 
     [Fact]
@@ -135,7 +135,7 @@ public class CustomerServiceTests
         var ex = Assert.Throws<ValidationException>(() =>
             _svc.Add(new Customer { Name = "Cecilia", Email = "ANNA@example.test" }));
 
-        Assert.Equal("E-post finns redan", ex.Message);
+        Assert.Equal("Epost finns redan", ex.Message);
     }
 
     [Fact]
@@ -145,7 +145,7 @@ public class CustomerServiceTests
 
         var ex = Assert.Throws<ValidationException>(() => _svc.Update(changed));
 
-        Assert.Equal("E-post finns redan", ex.Message);
+        Assert.Equal("Epost finns redan", ex.Message);
     }
 
     [Fact]

@@ -22,7 +22,7 @@
 </div>
 
 <table border="1" cellpadding="4">
-    <tr><th>Id</th><th>Namn</th><th>E-post</th><th>Företag</th><th>Typ</th><th>Status</th><th>Värde</th><th>Pris inkl moms</th><th></th></tr>
+    <tr><th>Id</th><th>Namn</th><th>Epost</th><th>Företag</th><th>Typ</th><th>Status</th><th>Värde</th><th>Pris inkl moms</th><th></th></tr>
     @foreach (var c in pageOfCustomers.Items)
     {
         <tr>
@@ -52,7 +52,7 @@
 <h2>Ny kund</h2>
 <div>
     <input placeholder="Namn" @bind="name" />
-    <input placeholder="E-post" @bind="email" />
+    <input placeholder="Epost" @bind="email" />
     <input placeholder="Företag" @bind="company" />
     <select @bind="type">
         @foreach (var customerType in Pricing.CustomerTypes)

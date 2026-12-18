@@ -13,7 +13,7 @@ public class CustomerValidator : ICustomerValidator
             throw new ValidationException("Namn saknas");
 
         if (string.IsNullOrWhiteSpace(customer.Email))
-            throw new ValidationException("E-post saknas");
+            throw new ValidationException("Epost saknas");
 
         if (!EmailAddress.IsValid(customer.Email))
             throw new ValidationException("Ogiltig e-post");

@@ -50,7 +50,7 @@ public class CustomerService : ICustomerService
         _validator.Validate(customer);
 
         if (_customers.EmailExists(customer.Email))
-            throw new ValidationException("E-post finns redan");
+            throw new ValidationException("Epost finns redan");
 
         _customers.Add(customer);
         _mail.Send(customer);
@@ -64,7 +64,7 @@ public class CustomerService : ICustomerService
         _validator.Validate(customer);
 
         if (_customers.EmailExists(customer.Email, customer.Id))
-            throw new ValidationException("E-post finns redan");
+            throw new ValidationException("Epost finns redan");
 
         _customers.Update(customer);
     }
