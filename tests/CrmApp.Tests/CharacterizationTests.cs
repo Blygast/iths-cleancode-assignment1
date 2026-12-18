@@ -71,11 +71,11 @@ public class CharacterizationTests
     }
 
     [Fact]
-    public void Deleting_a_customer_keeps_the_notes_of_that_customer()
+    public void Deleting_a_customer_also_removes_its_notes()
     {
         _customers.Delete(1);
 
-        Assert.Single(_notes.GetAll());
+        Assert.Empty(_notes.GetAll());
     }
 
     [Fact]
