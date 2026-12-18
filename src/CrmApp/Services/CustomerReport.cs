@@ -41,8 +41,19 @@ public class CustomerReport : ICustomerReport
     {
         var csv = new StringBuilder("id;namn;epost\n");
         foreach (var customer in _customers.GetAll())
-            csv.Append(customer.Id).Append(';').Append(customer.Name).Append(';').Append(customer.Email).Append('\n');
+            csv.Append(customer.Id)
+                .Append(';').Append(Escape(customer.Name))
+                .Append(';').Append(Escape(customer.Email))
+                .Append('\n');
         return csv.ToString();
+    }
+
+    private static string Escape(string value)
+    {
+        if (!value.Contains(';') && !value.Contains('"') && !value.Contains('\n'))
+            return value;
+
+        return "\"" + value.Replace("\"", "\"\"") + "\"";
     }
 
     private class StatusTotal
