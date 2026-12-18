@@ -1,5 +1,6 @@
 @page "/notes"
 @rendermode InteractiveServer
+@inject ICrmService svc
 
 <PageTitle>Anteckningar</PageTitle>
 
@@ -10,7 +11,7 @@
     @foreach (var n in notes)
     {
         <tr>
-            <td>@(Store.Customers.FirstOrDefault(c => c.Id == n.CustomerId).Name)</td>
+            <td>@(svc.GetById(n.CustomerId)!.Name)</td>
             <td>@n.Text</td>
             <td>@n.Due.ToString("yyyy-MM-dd")</td>
             <td>@(n.Due < DateTime.Now && !n.Done ? "FÖRSENAD" : "ok")</td>
@@ -33,8 +34,7 @@
 </div>
 
 @code {
-    private ICrmService svc = new CrmService();
-    private List<Note> notes = new();
+    private IReadOnlyList<Note> notes = new List<Note>();
     private int customerId = 1;
     private string text = "";
     private DateTime due = DateTime.Today;

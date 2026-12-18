@@ -1,15 +1,17 @@
+using CrmApp.Data;
+
 namespace CrmApp;
 
 public interface ICrmService
 {
-    List<Customer> GetAll();
+    IReadOnlyList<Customer> GetAll();
     Customer? GetById(int id);
     void Add(Customer c);
     void Update(Customer c);
     void Delete(int id);
     void Archive(int id);
-    List<Customer> Search(string q);
-    List<Note> GetNotes();
+    IReadOnlyList<Customer> Search(string q);
+    IReadOnlyList<Note> GetNotes();
     void AddNote(Note n);
     void DeleteNote(int id);
     double GetTotalValue();
@@ -20,16 +22,24 @@ public interface ICrmService
 
 public class CrmService : ICrmService
 {
-    public List<Customer> GetAll() => Store.Customers;
+    private readonly ICustomerRepository _customers;
+    private readonly INoteRepository _notes;
 
-    public Customer? GetById(int id) => Store.Customers.FirstOrDefault(c => c.Id == id);
+    public CrmService(ICustomerRepository customers, INoteRepository notes)
+    {
+        _customers = customers;
+        _notes = notes;
+    }
+
+    public IReadOnlyList<Customer> GetAll() => _customers.GetAll();
+
+    public Customer? GetById(int id) => _customers.GetById(id);
 
     public void Add(Customer c)
     {
-        if (Store.Customers.Any(x => x.Email == c.Email))
+        if (_customers.EmailExists(c.Email))
             throw new InvalidOperationException("E-post finns redan");
-        c.Id = Store.Customers.Count + 1;
-        Store.Customers.Add(c);
+        _customers.Add(c);
     }
 
     public void Update(Customer c)
@@ -40,15 +50,12 @@ public class CrmService : ICrmService
             throw new InvalidOperationException("Ogiltig e-post");
         if (c.Name == "")
             throw new InvalidOperationException("Namn saknas");
-        old.Name = c.Name;
-        old.Email = c.Email;
-        old.Company = c.Company;
-        old.DealValue = c.DealValue;
+        _customers.Update(c);
     }
 
     public void Delete(int id)
     {
-        Store.Customers.RemoveAll(c => c.Id == id);
+        _customers.Delete(id);
     }
 
     public void Archive(int id)
@@ -56,27 +63,26 @@ public class CrmService : ICrmService
         GetById(id)?.Archive();
     }
 
-    public List<Customer> Search(string q)
+    public IReadOnlyList<Customer> Search(string q)
     {
-        return Store.Customers
+        return _customers.GetAll()
             .Where(c => c.Name.Contains(q) || c.Company.ToLower().Contains(q.ToLower()))
             .ToList();
     }
 
-    public List<Note> GetNotes() => Store.Notes;
+    public IReadOnlyList<Note> GetNotes() => _notes.GetAll();
 
     public void AddNote(Note n)
     {
-        n.Id = Store.Notes.Count + 1;
-        Store.Notes.Add(n);
+        _notes.Add(n);
     }
 
     public void DeleteNote(int id)
     {
-        Store.Notes.RemoveAll(n => n.Id == id);
+        _notes.Delete(id);
     }
 
-    public double GetTotalValue() => Store.Customers.Sum(c => c.DealValue);
+    public double GetTotalValue() => _customers.GetAll().Sum(c => c.DealValue);
 
     public void SendWelcomeMail(Customer c)
     {
@@ -87,7 +93,7 @@ public class CrmService : ICrmService
     {
         int a = 0, b = 0, d = 0;
         double sa = 0, sb = 0, sd = 0;
-        foreach (var x in Store.Customers)
+        foreach (var x in _customers.GetAll())
         {
             if (x.Status == "Active") { a++; sa += x.DealValue; }
             else if (x.Status == "Lead") { b++; sb += x.DealValue; }
@@ -104,7 +110,7 @@ public class CrmService : ICrmService
     public string ExportCsv()
     {
         var s = "id;namn;epost\n";
-        foreach (var c in Store.Customers)
+        foreach (var c in _customers.GetAll())
             s += c.Id + ";" + c.Name + ";" + c.Email + "\n";
         return s;
     }

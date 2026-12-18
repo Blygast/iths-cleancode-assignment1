@@ -1,24 +1,27 @@
 using CrmApp;
+using CrmApp.Data;
 
 namespace CrmApp.Tests;
 
-[Collection("Store")]
 public class CharacterizationTests
 {
-    private readonly CrmService _svc = new();
+    private readonly InMemoryCustomerRepository _customers;
+    private readonly CrmService _svc;
 
     public CharacterizationTests()
     {
-        Store.Customers = new List<Customer>
+        _customers = new InMemoryCustomerRepository(new List<Customer>
         {
             new Customer { Id = 1, Name = "Anna Exempel", Email = "anna@example.test", Company = "Exempel AB", Type = "Standard", Status = "Active", DealValue = 1250.10 },
             new PremiumCustomer { Id = 2, Name = "Bo Testsson", Email = "bo@example.test", Company = "Testbolaget", Type = "Premium", Status = "Active", DealValue = 980.20 },
             new Customer { Id = 3, Name = "Cecilia Påhitt", Email = "cecilia@example.test", Company = "Påhitt & Co", Type = "VIP", Status = "Lead", DealValue = 5000 },
-        };
-        Store.Notes = new List<Note>
+        });
+        var notes = new InMemoryNoteRepository(new List<Note>
         {
             new Note { Id = 1, CustomerId = 1, Text = "Ring om offerten", Due = DateTime.Today.AddDays(-1) },
-        };
+        });
+
+        _svc = new CrmService(_customers, notes);
     }
 
     [Fact]
@@ -74,7 +77,7 @@ public class CharacterizationTests
     [Fact]
     public void Total_value_includes_lost_customers()
     {
-        Store.Customers[2].Status = "Lost";
+        _customers.GetById(3)!.Status = "Lost";
 
         Assert.Equal(7230.3, _svc.GetTotalValue(), 3);
     }
@@ -94,7 +97,7 @@ public class CharacterizationTests
     [Fact]
     public void Csv_export_does_not_escape_semicolons()
     {
-        Store.Customers.Add(new Customer { Id = 4, Name = "Semikolon;Kund", Email = "semi@example.test", Company = "A;B" });
+        _customers.Add(new Customer { Name = "Semikolon;Kund", Email = "semi@example.test", Company = "A;B" });
 
         var csv = _svc.ExportCsv();
 
