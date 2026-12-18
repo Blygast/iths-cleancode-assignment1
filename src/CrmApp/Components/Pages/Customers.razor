@@ -1,0 +1,182 @@
+@page "/"
+@page "/customers"
+@rendermode InteractiveServer
+
+<PageTitle>Kunder</PageTitle>
+
+<h1>Kunder</h1>
+
+<div>
+    <input placeholder="Sök namn eller företag" @bind="search" />
+    <button @onclick="DoSearch">Sök</button>
+    <button @onclick="Reset">Visa alla</button>
+    <select @bind="sortBy">
+        <option value="name">Namn</option>
+        <option value="company">Företag</option>
+        <option value="value">Värde</option>
+    </select>
+    <button @onclick="DoSort">Sortera</button>
+</div>
+
+<table border="1" cellpadding="4">
+    <tr><th>Id</th><th>Namn</th><th>E-post</th><th>Företag</th><th>Typ</th><th>Status</th><th>Värde</th><th>Pris inkl moms</th><th></th></tr>
+    @foreach (var c in pageItems)
+    {
+        <tr>
+            <td>@c.Id</td>
+            <td>@c.Name</td>
+            <td>@c.Email</td>
+            <td>@c.Company</td>
+            <td>@c.Type</td>
+            <td>@c.Status</td>
+            <td>@c.DealValue</td>
+            <td>@Pricing.Calc(c, c.DealValue)</td>
+            <td>
+                <button @onclick="() => Archive(c.Id)">Arkivera</button>
+                <button @onclick="() => Remove(c.Id)">Radera</button>
+            </td>
+        </tr>
+    }
+</table>
+
+<div>
+    <button @onclick="Prev">&lt;</button>
+    Sida @(page + 1)
+    <button @onclick="Next">&gt;</button>
+    &nbsp; Totalt dealvärde: @total
+</div>
+
+<h2>Ny kund</h2>
+<div>
+    <input placeholder="Namn" @bind="name" />
+    <input placeholder="E-post" @bind="email" />
+    <input placeholder="Företag" @bind="company" />
+    <select @bind="type">
+        <option>Standard</option>
+        <option>Premium</option>
+        <option>VIP</option>
+    </select>
+    <input type="number" step="0.01" placeholder="Dealvärde" @bind="dealValue" />
+    <button @onclick="Save">Spara</button>
+</div>
+<p style="color:green"><b>@msg</b></p>
+<pre>@stats</pre>
+
+@code {
+    private ICrmService svc = new CrmService();
+    private List<Customer> all = new();
+    private List<Customer> pageItems = new();
+    private string search = "";
+    private string sortBy = "name";
+    private int page = 0;
+    private double total;
+    private string msg = "";
+    private string name = "", email = "", company = "", type = "Standard";
+    private double dealValue;
+    private string stats = "";
+
+    protected override void OnInitialized()
+    {
+        Load();
+    }
+
+    private void Load()
+    {
+        all = svc.GetAll();
+        total = svc.GetTotalValue();
+        stats = svc.Stats();
+        Paginate();
+    }
+
+    private void Paginate()
+    {
+        pageItems = all.Skip(page * 10).Take(9).ToList();
+    }
+
+    private void DoSearch()
+    {
+        all = svc.Search(search);
+        page = 0;
+        Paginate();
+    }
+
+    private void Reset()
+    {
+        search = "";
+        page = 0;
+        Load();
+    }
+
+    private void DoSort()
+    {
+        if (sortBy == "name") all = all.OrderBy(c => c.Name, StringComparer.Ordinal).ToList();
+        else if (sortBy == "company") all = all.OrderBy(c => c.Company, StringComparer.Ordinal).ToList();
+        else if (sortBy == "value") all = all.OrderByDescending(c => c.DealValue).ToList();
+        page = 0;
+        Paginate();
+    }
+
+    private void Prev()
+    {
+        if (page > 0) page--;
+        Paginate();
+    }
+
+    private void Next()
+    {
+        if ((page + 1) * 10 < all.Count) page++;
+        Paginate();
+    }
+
+    private void Archive(int id)
+    {
+        svc.Archive(id);
+        Load();
+    }
+
+    private void Remove(int id)
+    {
+        svc.Delete(id);
+        Load();
+    }
+
+    private void Save()
+    {
+        // TODO: flytta validering
+        if (name != "")
+        {
+            if (email != "")
+            {
+                if (email.Contains("@"))
+                {
+                    if (Helpers.IsValidEmail(email))
+                    {
+                        try
+                        {
+                            Customer tmp;
+                            if (type == "Premium") tmp = new PremiumCustomer();
+                            else tmp = new Customer();
+                            tmp.Name = name;
+                            tmp.Email = email;
+                            tmp.Company = company;
+                            tmp.Type = type;
+                            tmp.Status = "Lead";
+                            tmp.DealValue = dealValue;
+                            svc.Add(tmp);
+                            svc.SendWelcomeMail(tmp);
+                        }
+                        catch { }
+                        msg = "Sparat!";
+                        name = ""; email = ""; company = ""; dealValue = 0;
+                        stats = svc.Stats();
+                        Load();
+                    }
+                    else { msg = "Ogiltig e-post"; }
+                }
+                else { msg = "Ogiltig e-post"; }
+            }
+            else { msg = "E-post saknas"; }
+        }
+        else { msg = "Namn saknas"; }
+    }
+}
