@@ -29,9 +29,9 @@ public class CharacterizationTests
     }
 
     [Fact]
-    public void Search_by_name_is_case_sensitive()
+    public void Search_by_name_ignores_case()
     {
-        Assert.Empty(_customers.Search("ANNA"));
+        Assert.Single(_customers.Search("ANNA"));
     }
 
     [Fact]
